@@ -1,6 +1,7 @@
 """Reconstruct the pair-mean comparisons and water contrasts from saved observations.
 
 Run with --check to compare the reconstructed results with the committed tables.
+File names are stable. Use export_article.py to copy results by article number.
 Only pandas and NumPy are needed. No estimators are fitted.
 """
 
@@ -229,7 +230,7 @@ def comparison_tables(conditions, fixed, metrics):
         .merge(paired, on=keys + ["strategy"], validate="one_to_one")
         .sort_values(keys + ["strategy"])
     )
-    # Fig. 3c,d use the opposite direction and express the stored estimates as fractions.
+    # Fig. 1c,d use the opposite direction and express the stored estimates as fractions.
     intervals = pd.read_csv(FULL / "conditional_block_resampling.csv")
     for item in intervals.itertuples():
         row = paired.loc[
@@ -252,7 +253,7 @@ def comparison_tables(conditions, fixed, metrics):
 
 
 def water_tables(conditions):
-    """Table S10 and Fig. 5i use only complete two-material, two-water matches."""
+    """Table S8 and Fig. 3i use only complete two-material, two-water matches."""
     f = pd.read_csv(WATER / "material_water_four_condition_comparisons.csv")
     keys = [
         "source_candidate",
@@ -314,7 +315,7 @@ def water_tables(conditions):
 
 
 def reference_tables(metrics):
-    """Table 3 uses seed 11. S4 reports three-seed medians and six omission ranges."""
+    """Table 1 uses seed 11. Table S6 reports three-seed medians and six omission ranges."""
     weights = pd.read_csv(FULL / "outer_weight_and_ablation_metrics.csv")
     omission = pd.read_csv(FULL / "source_omission_metrics.csv")
     reference = metrics.loc[metrics.seed == 11].set_index(["track", "strategy"])
@@ -469,7 +470,7 @@ def coverage_tables(c, fixed):
 
 
 def input_tables(c):
-    """Table 1 uses the 1,279 analysis conditions. Table S3 lists the candidates."""
+    """Table S2 describes the 1,279 analysis conditions. Candidate settings inform Table S5."""
     numeric = [
         "Pyrolysis temperature",
         "O/C",
@@ -516,7 +517,7 @@ def input_tables(c):
 
 
 def capacity_table():
-    """Fig. 6. Distinguish the median source score from the pooled source score."""
+    """Fig. S8. Distinguish the median source score from the pooled source score."""
     directory = EVIDENCE / "original_capacity_validation_v2"
     metrics = pd.read_csv(directory / "metrics.csv")
     predictions = pd.read_csv(directory / "predictions.csv")
@@ -539,6 +540,47 @@ def capacity_table():
     return {OUT / "capacity.csv": summary.rename(columns={"mae": "mae_mg_g"})}
 
 
+def discussion_tables(conditions, fixed):
+    """Pair reuse, outer error rankings, and errors behind the context comparisons."""
+    m = pd.read_csv(PRIMARY / "metrics.csv")
+    exclude = ["History", "Constant", "Operations", *RULES]
+    methods = m[~m.strategy.isin(exclude)]
+    correlations = []
+    for (track, seed), group in methods.groupby(["track", "seed"]):
+        require(len(group) == group.strategy.nunique() == 24, "Method coverage")
+        ranks = group[["point_mae", "contrast_mae"]].rank(method="average")
+        correlations.append([track, seed, ranks.point_mae.corr(ranks.contrast_mae)])
+    shared = fixed.loc[
+        (fixed.source == "SI_ref_13") & fixed.condition_b.duplicated(keep=False),
+        [*KEY, "exact_block", "Adsorption time", "observed"],
+    ].copy()
+    shared["nitrogen_a"] = shared.condition_a.map(conditions.N)
+    shared["advantage_pp"] = 100 * shared.pop("observed")
+    require(len(shared) == 2 and shared.condition_b.nunique() == 1, "P1 shared measurement")
+    columns = [*KEY, "track", "seed", "strategy", "pair_id", "exact_block", "observed", "prediction"]
+    pairs = pd.read_csv(PRIMARY / "pairs.csv", usecols=columns)
+    pairs = pairs[pairs.track.eq("broad")]
+    ref = pairs[(pairs.strategy == "TOPSIS") & (pairs.seed == 11)]
+    require(len(ref) == len(fixed) == 559, "Reference context coverage")
+    blocks = ref.groupby(["pair_id", "exact_block"])[["observed", "prediction"]].mean()
+    means = (blocks.groupby(level=0).mean() * 100).rename(
+        columns={"observed": "observed_pp", "prediction": "predicted_pp"}
+    )
+    means["bias_pp"] = means.predicted_pp - means.observed_pp
+    comparison = pairs[(pairs.strategy == "Contrast") & (pairs.seed == 23)]
+    wrong = comparison[(comparison.observed < 0) != (comparison.prediction < 0)].copy()
+    wrong["observed_pp"] = 100 * wrong.pop("observed")
+    wrong["predicted_pp"] = 100 * wrong.pop("prediction")
+    return {
+        OUT / "shared_p1.csv": shared,
+        OUT / "outer_error_ranks.csv": pd.DataFrame(
+            correlations, columns=["track", "seed", "spearman_point_contrast"]
+        ),
+        OUT / "context_pair_means.csv": means.reset_index(),
+        OUT / "context_wrong_choices_23.csv": wrong,
+    }
+
+
 def rebuild(check=False):
     conditions = pd.read_csv(PRIMARY / "analysis_conditions.csv").set_index(
         "condition_id", verify_integrity=True
@@ -557,6 +599,7 @@ def rebuild(check=False):
     results = {
         **comparison_tables(conditions, fixed, metrics),
         **water_tables(conditions),
+        **discussion_tables(conditions, fixed),
         **input_tables(conditions),
         **capacity_table(),
         **reference_tables(metrics),

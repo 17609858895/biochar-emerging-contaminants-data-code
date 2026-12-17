@@ -1,4 +1,4 @@
-"""Figure 4. Common-query gains and input controls from the saved partitions."""
+"""Figure 2. Common-query gains and input controls from the saved partitions."""
 
 import matplotlib as mpl
 import numpy as np

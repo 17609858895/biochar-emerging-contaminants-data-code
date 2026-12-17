@@ -5,6 +5,7 @@ venv/
 .env
 .env.*
 catboost_info/
+analysis/article/
 analysis/figures/
 docs/SHAP_REVISION_README.md
 **/zotero_catboost_verified.json

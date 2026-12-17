@@ -1,4 +1,4 @@
-"""Fig. 5: six retained diagnostics and three dense preference-map panels."""
+"""Fig. S5. TOPSIS diagnostics and weight surfaces."""
 from pathlib import Path
 import json
 import numpy as np,pandas as pd

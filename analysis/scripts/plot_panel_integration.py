@@ -1,4 +1,4 @@
-"""Render the retained benchmark panels with the current article numbering."""
+"""Render benchmark panels using stable plot IDs. See the README for article numbers."""
 import argparse
 import numpy as np
 import pandas as pd
@@ -31,7 +31,7 @@ def fig1():
 def fig3():
     original, pairs = capture(base.fig6), capture(base.figs4)
     # Two strong modification contrasts and the near-equivalent P8 comparison.
-    # Remaining pairs are retained in Fig. S2. All eight appear in Fig. 3a,b.
+    # Fig. S6 shows the other pairs. All eight appear in Fig. 1a,b.
     def compact(builder):
         def draw(ax):
             builder(ax)
@@ -116,7 +116,7 @@ def renumber(builder, number):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--only", default="1,2,3,s1,s2,s3,s4",
-                        help="Comma-separated article numbers. Other figures have dedicated scripts.")
+                        help="Comma-separated plot IDs (1,2,3,s1,s2,s3,s4). Use 3 for article Fig. 1.")
     args = parser.parse_args()
     for key in args.only.lower().split(","):
         if key == "s4":

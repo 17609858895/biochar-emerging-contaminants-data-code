@@ -1,4 +1,4 @@
-"""Observed chemistry panels for Fig. 6; no fitted effects or new observations."""
+"""Observed chemistry and water comparisons for Fig. 3."""
 from pathlib import Path
 import json
 import numpy as np
