@@ -44,7 +44,7 @@ def main():
     pd.DataFrame(rows).to_csv(OUT/'query_agreement.csv',index=False)
     summarize(y,q).to_csv(OUT/'original_rule_metrics_pp.csv',index=False)
     if len(list((OUT/'repeated_fits').glob('*/complete.json')))!=70:
-        print('Saved original summaries; additional partitions not complete.');return
+        raise ValueError('Expected 70 additional folds. No repeated comparisons computed.')
     yp=[y];qp=[q];warnings=[]
     for p in sorted((OUT/'repeated_fits').glob('*/complete.json')):
         meta=json.loads(p.read_text());fd=p.parent
@@ -62,10 +62,10 @@ def main():
     for _,g in yy.groupby(['seed','track','strategy']):assert len(g)==1279 and g.condition_id.nunique()==1279
     for _,g in qq.groupby(['seed','track','strategy']):assert len(g)==559 and not g[['condition_a','condition_b']].duplicated().any()
     mm=summarize(yy,qq);mm.to_csv(OUT/'expanded_rule_metrics_pp.csv',index=False)
-    h=mm[mm.strategy=='History'][['seed','track','contrast_mae_pp']].rename(columns={'contrast_mae_pp':'history_contrast_mae_pp'})
-    diff=mm[mm.strategy.isin(['Point','Contrast','TOPSIS'])].merge(h,on=['seed','track'])
-    diff['improvement_over_history_pp']=diff.history_contrast_mae_pp-diff.contrast_mae_pp
-    diff.to_csv(OUT/'repeated_rule_comparisons.csv',index=False)
+    # The training-pair mean is unavailable for some queries. Rebuild gains
+    # from aligned fold predictions and recompute the hierarchy on that support.
+    from water_results import rebuild
+    rebuild()
     checks=dict(original_folds=51,additional_folds=70,total_nested_assessments=121,
                 original_estimator_fits=13662,additional_estimator_fits=16100,total_benchmark_fits=29762,
                 additional_constant_calculations=350,grouped_partition_repeats=10,source_partition_repeats=1,source_fitting_seeds=3,
@@ -73,6 +73,6 @@ def main():
                 all_outer_rows_predicted_once_per_repeat=True,solver_warnings=warnings,
                 new_observations=0,scope='Descriptive repeated-partition sensitivity; datasets and training observations overlap')
     (OUT/'repeated_checks.json').write_text(json.dumps(checks,indent=2),encoding='utf-8')
-    print(diff[diff.track!='source'].groupby(['track','strategy']).improvement_over_history_pp.agg(['min','median','max']).to_string())
+
 
 if __name__=='__main__':main()

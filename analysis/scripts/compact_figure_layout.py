@@ -132,7 +132,7 @@ def build_canvas(builders,rows,cols,size,gap=(.4,.36),row_ratios=None):
  return fig,axes,report
 
 PANEL_LABEL_PT = 24
-PANEL_LABEL_OFFSETS_PT = {('Fig05_TOPSIS_robustness', 'f', False): [-12, 0], ('Fig05_TOPSIS_robustness', 'f', True): [56, 0], ('Fig06_material_comparisons', 'a', False): [0, -3], ('Fig06_material_comparisons', 'a', True): [0, -3.5], ('Fig07_adsorption_responses', 'a', False): [0, -3], ('Fig07_adsorption_responses', 'b', False): [0, -3], ('Fig07_adsorption_responses', 'h', False): [0, -2]}
+PANEL_LABEL_OFFSETS_PT = {('FigS04_TOPSIS_robustness', 'f', False): [-12, 0], ('FigS04_TOPSIS_robustness', 'f', True): [56, 0], ('Fig03_material_comparisons', 'a', False): [0, -3], ('Fig03_material_comparisons', 'a', True): [0, -3.5], ('Fig05_adsorption_responses', 'a', False): [0, -3], ('Fig05_adsorption_responses', 'b', False): [0, -3], ('Fig05_adsorption_responses', 'h', False): [0, -2]}
 
 def panel_letter(fig,bounds,size,stem,letter,standalone=False):
  """Regular 24 pt panel letters, with reviewed clearance from labels/legends."""

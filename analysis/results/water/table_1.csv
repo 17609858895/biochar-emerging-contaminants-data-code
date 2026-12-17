@@ -1,0 +1,14 @@
+field,minimum,q1,median,q3,maximum,levels,counts,missing
+Pyrolysis temperature,600.0,700.0,800.0,800.0,800.0,,,0
+O/C,0.023,0.027,0.03,0.0469020652898067,0.075,,,0
+Surface area,3.8,62.0,427.5,678.1,1977.6,,,0
+Pore volume,0.006,0.032,0.293,0.42,1.044,,,0
+Average pore size,1.0,3.05,3.985,6.25,8.5,,,0
+log_time,3.4339872044851463,6.580639137284949,7.273092595999522,7.273092595999522,7.283448228756631,,,0
+Solution pH,3.0,7.0,7.0,7.0,11.0,,,0
+RPM,150.0,150.0,150.0,160.0,200.0,,,0
+Adsorption temperature,15.0,25.0,25.0,25.0,45.0,,,0
+Pollutant,,,,,,12.0,IBU 531 | CBZ 142 | DCF 110 | NPX 84 | EE2 75 | ALA 63 | DIU 63 | SIM 63 | CAR 46 | TEB 43 | PYR 42 | ATE 17,0
+Wastewater type,,,,,,4.0,Synthetic 697 | Lake water 311 | Ground water 139 | Secondary effluent 132,0
+Adsorption type,,,,,,2.0,Single 1159 | Competitive 120,0
+r,0.0,0.38471817774325123,0.6981463000238689,0.9199045405879964,1.0666666666666669,,,0

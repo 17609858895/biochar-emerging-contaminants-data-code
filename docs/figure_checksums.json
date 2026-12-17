@@ -1,0 +1,13 @@
+{
+  "analysis/figures/water/Fig01/Fig01_data_and_comparisons.png": "d366d8e6d2b7ede5957550f60679ba8cb8ea93f3badfea0a709379fe62a421f7",
+  "analysis/figures/water/Fig02/Fig02_transfer_limits.png": "ffff888b8e74a6fba508fe93ec83732f23a8673d0b9cbd24f7e70e73c22efd88",
+  "analysis/figures/water/Fig03/Fig03_material_comparisons.png": "a7577f67a02fe96d1c7390859d5fc0affff4336239d832580203d2875a9992fc",
+  "analysis/figures/water/Fig04/Figure_4.png": "137d6eeada55519edab078217126b0b25c374dfbf878fb2b92ee85aed84eb515",
+  "analysis/figures/water/Fig05/Fig05_adsorption_responses.png": "ef19514e178e586ac6a77d18e4340d62838d9a087e40b57c42ee2aca48e8f3d2",
+  "analysis/figures/water/Fig06/Fig06_capacity_validation_reconstruction.png": "55bbd8298757ef08952b70c305eae3c3c8af5ea2925595208855181a27c38937",
+  "analysis/figures/water/FigS01/FigS01_complete_model_diagnostics.png": "36f9de270ac85bc7c9dae6b0632b983a951cfca45b8b82380c1039519b32db5c",
+  "analysis/figures/water/FigS02/FigS02_remaining_material_pair_predictions.png": "d46b30e63f3e79fc8b9f0a41417786d1e4981ab0e55c5ca991541a9518b1c573",
+  "analysis/figures/water/FigS03/FigS03_24_method_benchmark.png": "e7e6473c39d7244d456a60f1671a134d19313f58581057da26a186795ebf3b29",
+  "analysis/figures/water/FigS04/FigS04_TOPSIS_robustness.png": "df2683956aec212252c5ac8f62f04635962f46d452e7de6e582e500e8eef434f",
+  "analysis/figures/water/FigS05/FigS05_paired_SHAP_and_support.png": "eb4273761662d7eff72b5cba826642456ad1944e363850efa64d2bd1bf499fd5"
+}

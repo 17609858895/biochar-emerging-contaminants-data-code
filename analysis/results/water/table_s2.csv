@@ -1,0 +1,8 @@
+source_candidate,conditions,blocks,contexts,pollutants,waters,materials
+SI_ref_13,93,32,2,2,1,PB600 / PB800
+SI_ref_14,189,45,3,3,1,GCRB / GCRB-N
+SI_ref_15,131,49,3,3,1,PSB / PSBOX-A
+SI_ref_16,51,51,3,3,1,C-Biochar
+SI_ref_17,233,78,6,3,1,Alkali-modified SCG biochars / Pristine SCG biochar
+SI_ref_18,304,116,6,3,2,NaOH-activated SCW biochars / Pristine SCW Biochar
+SI_ref_19,278,36,2,1,2,AMCB / CB / MCB

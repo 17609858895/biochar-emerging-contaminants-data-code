@@ -6,7 +6,7 @@ import pandas as pd
 from compact_figure_layout import *
 ROOT=Path(__file__).resolve().parents[1]
 E=ROOT/'evidence/adsorption_effects_v1'
-F=ROOT/'figures/adsorption_effects_v1/Fig07'
+F=ROOT/'figures/water/Fig05'
 C=pd.read_csv(ROOT/'evidence/adsorption_effects_v2/effect_curves.csv');S=pd.read_csv(E/'observed_source_means.csv')
 Q=pd.read_csv(E/'observed_operational_contrasts.csv')
 def effects(feat,label):
@@ -90,7 +90,7 @@ def material_water_interaction(ax):
  for i,r in enumerate(q.itertuples()):
   vals=BLOCK[(BLOCK.pair==r.pair)&(BLOCK.Pollutant==r.Pollutant)].interaction_pp.to_numpy()
   ax.plot([r.minimum,r.maximum],[i,i],color=TEAL,lw=1.8,zorder=1)
-  ax.scatter(vals,i+rng.uniform(-.10,.10,len(vals)),s=30,c=TEAL,edgecolors=TEAL,lw=.5,zorder=2,label='Contexts' if i==0 else None)
+  ax.scatter(vals,i+rng.uniform(-.10,.10,len(vals)),s=30,c=TEAL,edgecolors=TEAL,lw=.5,zorder=2,label='Matched blocks' if i==0 else None)
   ax.scatter(r.mean_pp,i,s=65,c=PURPLE,marker='D',edgecolors=INK,lw=.6,zorder=3,label='Mean' if i==0 else None)
  ax.set_yticks(range(len(q)),[f'{r.pair_label} · {r.Pollutant}\n(n = {r.n})' for r in q.itertuples()])
  ax.set_ylim(len(q)-.35,-.7);ax.set_xlim(-17,2);ax.set_xticks([-15,-10,-5,0])
@@ -119,7 +119,7 @@ def readable(builder):
   for t in ax.texts:t.set_fontsize(14.5)
  return draw
 builders=[readable(b) for b in builders]
-render_figure(F,'Fig07_adsorption_responses',builders,3,3,(12.6,11.9),{'effect_curves':C[C.feature!='Adsorption time'],'matched_observations':Q[Q.feature!='Adsorption time'],'source_means':S[S.feature!='Adsorption time'],'pollutant_ph':PH,'material_water':WM,'pollutant_temperature':TEMP,'pollutant_water':WATER,'water_interaction':INTER,'water_contexts':BLOCK},panel_letters=True)
+render_figure(F,'Fig05_adsorption_responses',builders,3,3,(12.6,11.9),{'effect_curves':C[C.feature!='Adsorption time'],'matched_observations':Q[Q.feature!='Adsorption time'],'source_means':S[S.feature!='Adsorption time'],'pollutant_ph':PH,'material_water':WM,'pollutant_temperature':TEMP,'pollutant_water':WATER,'water_interaction':INTER,'water_contexts':BLOCK},panel_letters=True)
 audit=json.loads((F/'layout_audit.json').read_text());audit.update(axis_label_pt=16,tick_label_pt=14.5,colorbar_tick_pt=13.5,canvas_at_word_width_inches=6.1,axis_label_at_word_width_pt=16*6.1/12.6,tick_label_at_word_width_pt=14.5*6.1/12.6)
 (F/'layout_audit.json').write_text(json.dumps(audit,indent=2),encoding='utf8')
 # Metadata on both composite and individually redrawn vector deliverables.

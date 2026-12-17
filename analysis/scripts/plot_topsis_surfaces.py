@@ -15,7 +15,7 @@ import plot_full24_revision as base
 from plot_panel_integration import capture
 
 ROOT=Path(__file__).resolve().parents[1];E=ROOT/'evidence/topsis_surfaces_v1'
-OUT=ROOT/'figures/revision_full24_20260912/Fig05';STEM='Fig05_TOPSIS_robustness'
+OUT=ROOT/'figures/water/FigS04';STEM='FigS04_TOPSIS_robustness'
 INK=lay.INK;PAL=lay.PAL
 CM=LinearSegmentedColormap.from_list('nature_new_blue_coral',[PAL[1],PAL[0]])
 grid=np.load(E/'grid_and_selections.npz');XY=grid['vertices'];TRI=grid['triangles'];CENTRES=grid['centres']

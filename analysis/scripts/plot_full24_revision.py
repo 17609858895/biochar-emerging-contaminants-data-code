@@ -7,7 +7,7 @@ from matplotlib.ticker import MaxNLocator
 from compact_figure_layout import *
 from model24_registry import METHODS
 
-ROOT=Path(__file__).resolve().parents[1];E=ROOT/'evidence/model24_topsis_v1';V=ROOT/'evidence/full24_v5';T=ROOT/'evidence/supplement_v1';F=ROOT/'figures/revision_full24_20260912'
+ROOT=Path(__file__).resolve().parents[1];E=ROOT/'evidence/model24_topsis_v1';V=ROOT/'evidence/full24_v5';T=ROOT/'evidence/supplement_v1';F=ROOT/'figures/water'
 M=pd.read_csv(E/'metrics.csv');Y=pd.read_csv(E/'predictions.csv');Q=pd.read_csv(E/'pairs.csv');D=pd.read_csv(E/'analysis_conditions.csv');P=pd.read_csv(E/'fixed_pair_queries.csv');I=pd.read_csv(E/'method_inner_scores.csv')
 ORDER=list(METHODS);TR=['exact','broad','source'];TL=['Condition','Context','Source'];TC=[BLUE,CORAL,PURPLE]
 SC={'History':GOLD,'Point':BLUE,'Contrast':PURPLE,'TOPSIS':TEAL,'Constant':GREEN,'Operations':LILAC}

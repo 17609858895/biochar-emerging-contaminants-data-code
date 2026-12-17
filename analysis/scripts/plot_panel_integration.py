@@ -1,8 +1,4 @@
-"""Publication figure entry point: main-text panel integration, September 2026.
-
-Reuse original numerical builders and cached out-of-fold results. No fitting,
-selection of observations, or change to the fixed material-pair definitions.
-"""
+"""Render the retained benchmark panels with the current article numbering."""
 import argparse
 import numpy as np
 import pandas as pd
@@ -32,10 +28,10 @@ def fig1():
                               'material_profiles': descriptors['tables']['profiles']})
 
 
-def fig6():
+def fig3():
     original, pairs = capture(base.fig6), capture(base.figs4)
     # Two strong modification contrasts and the near-equivalent P8 comparison.
-    # Remaining pairs are retained in Fig. S3; all eight remain in Fig. 6a,b.
+    # Remaining pairs are retained in Fig. S2. All eight appear in Fig. 3a,b.
     def compact(builder):
         def draw(ax):
             builder(ax)
@@ -57,28 +53,34 @@ def fig6():
                 elif child.get_xlabel() == 'Joint descriptor change / range':
                     child.set_xlabel('Descriptor change / range')
         return draw
-    base.render('Fig06', 'material_comparisons',
+    base.render('Fig03', 'material_comparisons',
                 [compact(b) for b in original['builders'] + [pairs['builders'][i] for i in [3, 4, 7]]],
                 3, 3, (14.4, 13.2),
                 {**original['tables'], 'paired_predictions': pairs['tables']['paired_predictions']})
 
+    # The long panel-c label can extend beyond Matplotlib's tight PDF box.
+    # Preserve the vector content and give the rightmost text eight points of space.
+    import fitz
+    pdf = base.F / "Fig03" / "Fig03_material_comparisons.pdf"
+    with fitz.open(pdf) as doc:
+        page = doc[0]
+        right = max(word[2] for word in page.get_text("words", clip=fitz.INFINITE_RECT()))
+        box = page.mediabox
+        box.x1 = max(box.x1, right + 8)
+        page.set_mediabox(box)
+        doc.saveIncr()
+    with fitz.open(pdf) as doc:
+        doc[0].get_pixmap(dpi=600, alpha=False).save(pdf.with_suffix(".png"))
+
 
 def figs1():
-    original, descriptors = capture(base.figs1), capture(base.figs2)
-    base.render('FigS01', 'data_checks',
-                original['builders'] + descriptors['builders'][:2], 3, 2,
-                (11.4, 14.0), {**original['tables'],
-                              'rank_diagnostic': descriptors['tables']['rank_diagnostic']})
-
-
-def figs2():
     original = capture(base.figs3)
-    base.render('FigS02', 'complete_model_diagnostics', original['builders'],
+    base.render('FigS01', 'complete_model_diagnostics', original['builders'],
                 original['rows'], original['cols'], original['size'],
                 original['tables'], **original['kwargs'])
 
 
-def figs3():
+def figs2():
     original = capture(base.figs4)
     summaries = base.read('material_pair_summary.csv')
     a = summaries[(summaries.track == 'broad') &
@@ -97,21 +99,34 @@ def figs3():
         base.axis(ax, 'TOPSIS − History MAE (pp)', ticks=11)
         ax.set_title('All eight material pairs', fontsize=12, pad=12)
         ax.xaxis.set_major_locator(base.MaxNLocator(4))
-    base.render('FigS03', 'remaining_material_pair_predictions',
+    base.render('FigS02', 'remaining_material_pair_predictions',
                 [original['builders'][i] for i in [0, 1, 2, 5, 6]] + [errors],
                 3, 2, (11.4, 13.3),
                 {**original['tables'], 'paired_error_differences': differences})
 
 
-if __name__ == '__main__':
+
+def renumber(builder, number):
+    panel = capture(builder)
+    panel["n"] = number
+    options = panel.pop("kwargs")
+    base.render(**panel, **options)
+
+
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--only', default='1,2,3,4,5,6,8,s1,s2,s3')
+    parser.add_argument("--only", default="1,2,3,s1,s2,s3,s4",
+                        help="Comma-separated article numbers. Other figures have dedicated scripts.")
     args = parser.parse_args()
-    for key in args.only.split(','):
-        if key in ['1', '6', 's1', 's2', 's3']:
-            globals()['fig' + key]()
-        elif key == '5':
-            from plot_topsis_surfaces import main as plot_five
-            plot_five()
+    for key in args.only.lower().split(","):
+        if key == "s4":
+            from plot_topsis_surfaces import main
+            main()
+        elif key == "2":
+            renumber(base.fig8, "Fig02")
+        elif key == "s3":
+            renumber(base.fig2, "FigS03")
+        elif key in ("1", "3", "s1", "s2"):
+            globals()["fig" + key]()
         else:
-            getattr(base, 'fig' + key)()
+            parser.error(f"No integrated figure {key}")

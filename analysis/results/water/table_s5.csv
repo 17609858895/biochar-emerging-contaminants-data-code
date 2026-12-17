@@ -1,0 +1,10 @@
+level,conditions,sources,feature
+3,24,4,Solution pH
+5,21,3,Solution pH
+7,1174,7,Solution pH
+9,21,3,Solution pH
+11,39,5,Solution pH
+15,99,6,Adsorption temperature
+25,1068,7,Adsorption temperature
+35,105,6,Adsorption temperature
+45,7,2,Adsorption temperature

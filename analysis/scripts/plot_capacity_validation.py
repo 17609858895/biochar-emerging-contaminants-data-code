@@ -48,7 +48,7 @@ def parity(track,pooled=False):
  return draw
 
 if __name__=='__main__':
- base.render('FigS06','capacity_validation_reconstruction',
+ base.render('Fig06','capacity_validation_reconstruction',
  [metrics('r2','Test R²',.9433),metrics('mae','Capacity MAE (mg g$^{-1}$)',4.95),overlaps,
  parity('Row random'),parity('Context group'),parity('Source holdout',True)],3,2,(12.1,14.4),{'metrics':M,'predictions':P})
 
