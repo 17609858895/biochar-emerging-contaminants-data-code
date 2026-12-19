@@ -18,7 +18,8 @@ from model24_registry import CONFIGS,METHODS,estimator,topsis
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'evidence/model24_topsis_v1'
 MAT=['Pyrolysis temperature','O/C','Surface area','Pore volume','Average pore size']
-NUM=MAT+['log_time','Solution pH','RPM','Adsorption temperature']
+OPS=['log_time','Solution pH','RPM','Adsorption temperature']
+NUM=MAT+OPS
 CAT=['Pollutant','Wastewater type','Adsorption type']
 CONTEXT=['source_candidate','Pollutant','Initial concentration','Solution pH','RPM','Volume','Adsorbent dosage','Adsorption temperature','Ion concentration','Humic acid','Wastewater type','Adsorption type']
 D=pd.read_csv(ROOT/'data/condition_data.csv',float_precision='round_trip')
@@ -42,22 +43,42 @@ def folds(indices,track,seed,n=5):
     for a,b in parts:yield indices[a],indices[b]
 
 def preprocess(operations=False):
-    return ColumnTransformer([('num',make_pipeline(SimpleImputer(strategy='median'),StandardScaler()),NUM[5:] if operations else NUM),('cat',OneHotEncoder(handle_unknown='ignore',sparse_output=False),CAT)],sparse_threshold=0)
+    return ColumnTransformer([('num',make_pipeline(SimpleImputer(strategy='median'),StandardScaler()),OPS if operations else NUM),('cat',OneHotEncoder(handle_unknown='ignore',sparse_output=False),CAT)],sparse_threshold=0)
 
 def hierarchy(q,values):
     q=q[['source','pair_id','exact_block']].copy();q['v']=values
     return float(q.groupby(['source','pair_id','exact_block']).v.mean().groupby(level=[0,1]).mean().groupby(level=0).mean().mean())
 
-def metrics(pred,idx):
+def paired_difference(pred, q, method):
+    """Return exact ties for the baselines when both inputs are identical."""
+    delta = pred[q.ib] - pred[q.ia]
+    if method not in ('Constant', 'Operations'):
+        return delta
+    if not np.isfinite(delta).all():
+        raise ValueError('Missing baseline prediction')
+    if method == 'Constant':
+        return np.zeros_like(delta)
+    # Equal input rows can differ in the final bit after a matrix product.
+    left = D.loc[q.ia, OPS + CAT].reset_index(drop=True)
+    right = D.loc[q.ib, OPS + CAT].reset_index(drop=True)
+    identical = (left.eq(right) | (left.isna() & right.isna())).all(axis=1)
+    return np.where(identical, 0.0, delta)
+
+
+def metrics(pred,idx,method=None):
     mask=np.zeros(len(D),bool);mask[idx]=True;q=P[mask[P.ia]&mask[P.ib]]
-    delta=pred[q.ib]-pred[q.ia]
+    delta=paired_difference(pred,q,method)
     point=float(pd.DataFrame({'e':abs(D.iloc[idx].r.values-pred[idx]),'s':D.iloc[idx].source_candidate.values}).groupby('s').e.mean().mean())
     return [point,hierarchy(q,abs(delta-q.observed)),hierarchy(q,np.where((delta<0)!=(q.observed<0),abs(q.observed),0))]
 
 def evaluate(c,tr,te,inner,seed,fd):
     checkpoint=fd/(c['id']+'.npz')
     if checkpoint.exists():
-        z=np.load(checkpoint);return {'config':c,**{k:z[k] for k in ['inner','outer','criteria']},'warnings':str(z['warnings'])}
+        with np.load(checkpoint) as z:
+            result = {'config':c,**{k:z[k] for k in ['inner','outer','criteria']},'warnings':str(z['warnings'])}
+        if c['method'] in ('Constant', 'Operations'):
+            result['criteria'] = np.asarray(metrics(result['inner'], tr, c['method']))
+        return result
     begin=time.time();oof=np.full(len(D),np.nan);out=np.full(len(D),np.nan)
     with threadpool_limits(limits=1),warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter('always')
@@ -71,7 +92,7 @@ def evaluate(c,tr,te,inner,seed,fd):
             else:oof[val]=p
         msgs=sorted(set(str(w.message) for w in caught))
     assert np.isfinite(oof[tr]).all() and np.isfinite(out[te]).all(),c
-    crit=np.asarray(metrics(oof,tr))
+    crit=np.asarray(metrics(oof,tr,c['method']))
     np.savez_compressed(checkpoint,inner=oof,outer=out,criteria=crit,warnings=json.dumps(msgs),elapsed=time.time()-begin)
     return dict(config=c,inner=oof,outer=out,criteria=crit,warnings=json.dumps(msgs))
 
@@ -119,7 +140,7 @@ def run(seed,tracks,jobs):
             preds=[];pairs=[]
             for label,ident in mappings.items():
                 pred=byid[ident]['outer'];a=D.iloc[te][['condition_id','source_candidate','Adsorbent','Pollutant','Wastewater type','r']].copy();a['prediction']=pred[te];a['strategy']=label;a['id']=ident;preds.append(a)
-                q=P[mask[P.ia]&mask[P.ib]].copy();q['prediction']=pred[q.ib]-pred[q.ia];q['strategy']=label;q['id']=ident;pairs.append(q)
+                q=P[mask[P.ia]&mask[P.ib]].copy();q['prediction']=paired_difference(pred,q,ident);q['strategy']=label;q['id']=ident;pairs.append(q)
             hist=pt.groupby(['pair_id','exact_block'])['observed'].mean().groupby(level=0).mean()
             q=P[mask[P.ia]&mask[P.ib]].copy();q['prediction']=q.pair_id.map(hist);q['strategy']='History';q['id']='History';pairs.append(q)
             pd.concat(preds).to_csv(fd/'predictions.csv',index=False)

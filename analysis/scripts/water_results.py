@@ -74,6 +74,10 @@ def fold_predictions(folder, track, seed, fixed, conditions):
         pairs = pd.read_csv(
             path / "pairs.csv", usecols=KEY + GROUP + ["observed", "prediction", "strategy", "id"]
         )
+        for baseline in ("Constant", "Operations"):
+            rows = pairs.loc[pairs.strategy == baseline].set_index(KEY, verify_integrity=True)
+            require(len(rows) == len(expected) and rows.loc[expected.index].prediction.eq(0).all(),
+                    f"Nonzero or missing {baseline} contrast in {path.name}")
         for rule in ["History", *RULES]:
             data = pairs.loc[pairs.strategy == rule].set_index(KEY, verify_integrity=True)
             require(len(data) == len(expected), f"Missing queries in {path.name}")
@@ -595,7 +599,17 @@ def rebuild(check=False):
     )
     fixed = pd.read_csv(PRIMARY / "fixed_pair_queries.csv")
     close(fixed.observed, fixed.condition_b.map(conditions.r) - fixed.condition_a.map(conditions.r))
+    fields = ["log_time", "Solution pH", "RPM", "Adsorption temperature",
+              "Pollutant", "Wastewater type", "Adsorption type"]
+    left = conditions.loc[fixed.condition_a, fields].reset_index(drop=True)
+    right = conditions.loc[fixed.condition_b, fields].reset_index(drop=True)
+    require(left.equals(right), "Different operating inputs within a matched pair")
     metrics = pd.read_csv(VALIDATION / "expanded_rule_metrics_pp.csv")
+    baseline = score(fixed.assign(prediction=0.0))
+    for rule in ("Constant", "Operations"):
+        scores = metrics.loc[metrics.strategy == rule, MEASURES]
+        require(len(scores) == 23, f"Incomplete {rule} results")
+        close(scores.to_numpy(), np.tile(baseline, (len(scores), 1)))
     results = {
         **comparison_tables(conditions, fixed, metrics),
         **water_tables(conditions),

@@ -5,7 +5,7 @@
   "aggregation": "Separate metric medians across seeds 11,23,47",
   "objectives": "All three minimized in untransformed fraction units",
   "tolerance": 1e-12,
-  "source_sha256": "93d5a11515cdbf1ab828f83a979e3683c075c264fe3697126cc25b9b5b36cc15",
+  "source_sha256": "08d5f311357ff7858dc217b183e12c59deac5f40d0a017d7dc253931dca3fb72",
   "nondominated_methods": {
     "exact": [
       "SplineRidge",
